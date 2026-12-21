@@ -37,12 +37,14 @@ if [[ ! -f "$ROOT_HELPER" ]]; then
 fi
 cp "$ROOT_HELPER" Payload/TrollInstallerX.app/trollstorehelper
 
+# Adhoc sign any embedded dynamic libraries BEFORE sealing the bundle, otherwise
+# the resource envelope (CodeResources) recorded by fastPathSign would contain
+# stale hashes for the dylibs and installd rejects the IPA with 0xe8008001
+find Payload/TrollInstallerX.app -name '*.dylib' -exec ldid -S {} \;
+
 # Apply the CoreTrust bypass (CVE-2023-41991) to the main executable, carrying
 # the private entitlements needed for the CoreTrust install method
 "$FAST_PATH_SIGN" --entitlements ents.plist Payload/TrollInstallerX.app/TrollInstallerX
-
-# Adhoc sign any embedded dynamic libraries so they can be loaded
-find Payload/TrollInstallerX.app -name '*.dylib' -exec ldid -S {} \;
 
 zip -qry TrollInstallerX27.ipa Payload
 popd
