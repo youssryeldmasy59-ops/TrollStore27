@@ -64,7 +64,7 @@ struct MainView: View {
                             RoundedRectangle(cornerRadius: 10)
                                 .foregroundColor(.white.opacity(0.15))
                                 .frame(maxWidth: geometry.size.width / 1.2)
-                                .frame(maxHeight: isInstalling ? geometry.size.height / 1.75 : 60)
+                                .frame(maxHeight: isInstalling ? geometry.size.height / 1.75 : (device.supportsCoreTrustInstall ? 122 : 60))
                                 .transition(.scale)
                                 .shadow(radius: 10)
                             if isInstalling {
@@ -72,6 +72,43 @@ struct MainView: View {
                                     .padding()
                                     .frame(maxWidth: geometry.size.width / 1.2)
                                     .frame(maxHeight: geometry.size.height / 1.75)
+                            }
+                            else if device.supportsCoreTrustInstall {
+                                VStack(spacing: 0) {
+                                    Button(action: {
+                                        if !isShowingCredits && !isShowingSettings && !isShowingMDCAlert && !isShowingOTAAlert {
+                                            UIImpactFeedbackGenerator().impactOccurred()
+                                            withAnimation {
+                                                isInstalling.toggle()
+                                            }
+                                        }
+                                    }, label: {
+                                        Text(device.isSupported ? "Install TrollStore" : "Unsupported")
+                                                .font(.system(size: 20, weight: .semibold, design: .rounded))
+                                                .foregroundColor(device.isSupported ? .white : .secondary)
+                                                .padding()
+                                                .frame(maxWidth: geometry.size.width / 1.2)
+                                                .frame(maxHeight: 60)
+                                    })
+                                    .frame(maxWidth: geometry.size.width / 1.2)
+                                    .frame(maxHeight: 60)
+                                    Divider()
+                                        .background(Color.white.opacity(0.25))
+                                        .padding(.horizontal, 12)
+                                    Button(action: {
+                                        UIImpactFeedbackGenerator().impactOccurred()
+                                        refreshAppRegistrationsCoreTrust()
+                                    }, label: {
+                                        Text("Refresh App Registrations")
+                                                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                                                .foregroundColor(.white)
+                                                .padding()
+                                                .frame(maxWidth: geometry.size.width / 1.2)
+                                                .frame(maxHeight: 60)
+                                    })
+                                    .frame(maxWidth: geometry.size.width / 1.2)
+                                    .frame(maxHeight: 60)
+                                }
                             }
                             else {
                                 Button(action: {
@@ -85,21 +122,6 @@ struct MainView: View {
                                     Text(device.isSupported ? "Install TrollStore" : "Unsupported")
                                             .font(.system(size: 20, weight: .semibold, design: .rounded))
                                             .foregroundColor(device.isSupported ? .white : .secondary)
-                                            .padding()
-                                            .frame(maxWidth: geometry.size.width / 1.2)
-                                            .frame(maxHeight: 60)
-                                })
-                                .frame(maxWidth: geometry.size.width / 1.2)
-                                .frame(maxHeight: 60)
-                            }
-                            if device.supportsCoreTrustInstall && !isInstalling {
-                                Button(action: {
-                                    UIImpactFeedbackGenerator().impactOccurred()
-                                    refreshAppRegistrationsCoreTrust()
-                                }, label: {
-                                    Text("Refresh App Registrations")
-                                            .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                            .foregroundColor(.white)
                                             .padding()
                                             .frame(maxWidth: geometry.size.width / 1.2)
                                             .frame(maxHeight: 60)
